@@ -638,7 +638,7 @@
             </details>
         </div>
 
-        <!-- 11월 22일 본 찬양 (날짜 경과 시 자동 숨김) -->
+        <!-- 11월 22일 본 찬양 (해당 주일 오전 6:05 경과 시 자동 숨김) -->
         <div class="schedule-card" data-date="2026-11-22">
             <span class="date-badge">11월 22일 주일</span>
             <div class="song-row">
@@ -660,7 +660,7 @@
             </div>
         </div>
 
-        <!-- 11월 29일 본 찬양 (날짜 경과 시 자동 숨김) -->
+        <!-- 11월 29일 본 찬양 (해당 주일 오전 6:05 경과 시 자동 숨김) -->
         <div class="schedule-card" data-date="2026-11-29">
             <span class="date-badge">11월 29일 주일</span>
             <div class="song-row">
@@ -847,7 +847,7 @@
     </div>
 
     <script>
-        // 대표기도 순서 (YYYY-MM-DD 형식: 지나간 차례는 표시, 남은 첫 차례는 '다음 차례' 강조)
+        // 대표기도 순서 (YYYY-MM-DD 형식: 해당 주일 오전 6시 5분이 지나면 '지나간 차례'로 전환)
         const PRAYER_SCHEDULE = [
             { date: '2026-11-22', name: '이필윤 집사' },
             { date: '2026-11-29', name: '조명숙 권사' },
@@ -858,33 +858,39 @@
         ];
 
         // 접속하는 당일의 날짜를 자동으로 계산하여 상단에 표시
-        const d = new Date();
-        const year = d.getFullYear();
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
         const days = ['일', '월', '화', '수', '목', '금', '토'];
-        const dayOfWeek = days[d.getDay()];
-        const todayStr = `${year}-${month}-${day}`;
+        const dayOfWeek = days[now.getDay()];
 
         document.getElementById('today-date-badge').innerText = `📅 오늘 날짜: ${year}년 ${month}월 ${day}일 (${dayOfWeek})`;
 
-        // 연습하기 영역에서 날짜가 지난 주일 곡 카드 자동 제거
+        // 해당 날짜의 오전 6시 5분(06:05)이 지났는지 확인하는 함수
+        function isPassedCutoff(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const cutoff = new Date(y, m - 1, d, 6, 5, 0, 0); // 해당 주일 오전 06:05:00
+            return now >= cutoff;
+        }
+
+        // 연습하기 영역에서 오전 6시 5분이 지난 주일 곡 카드 자동 제거
         function removePastSongs() {
             document.querySelectorAll('.schedule-card[data-date]').forEach(card => {
                 const songDate = card.getAttribute('data-date');
-                if (songDate && songDate < todayStr) {
+                if (songDate && isPassedCutoff(songDate)) {
                     card.remove();
                 }
             });
         }
 
-        // 대표기도 순서 렌더링 (지난 날짜는 '지나간 차례' 표시, 앞으로 남은 첫 일정만 '다음 차례' 강조)
+        // 대표기도 순서 렌더링 (오전 6시 5분 지난 차례는 '지나간 차례', 다음 차례는 '다음 차례' 강조)
         function renderPrayerSchedule() {
             const listEl = document.getElementById('prayer-list');
             if (!listEl) return;
 
             const sorted = [...PRAYER_SCHEDULE].sort((a, b) => a.date.localeCompare(b.date));
-            const nextIndex = sorted.findIndex(item => item.date >= todayStr);
+            const nextIndex = sorted.findIndex(item => !isPassedCutoff(item.date));
 
             if (sorted.length === 0) {
                 listEl.innerHTML = '<li class="prayer-empty">등록된 대표기도 순서가 없습니다.</li>';
@@ -894,7 +900,7 @@
             listEl.innerHTML = sorted.map((item, idx) => {
                 const [, m, dayNum] = item.date.split('-');
                 const shortDate = `${Number(m)}/${Number(dayNum)}`;
-                const isPast = item.date < todayStr;
+                const isPast = isPassedCutoff(item.date);
                 const isNext = idx === nextIndex;
 
                 let stateClass = '';
