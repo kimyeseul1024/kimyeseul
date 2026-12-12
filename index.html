@@ -645,7 +645,7 @@
             <!-- 메모 칸 -->
             <div class="conductor-note">
                 <div class="conductor-title">📌 메모</div>
-                <div class="conductor-body">후렴부터 아멘까지</div>
+                <div class="conductor-body">후렴+아멘</div>
             </div>
         </div>
 
@@ -919,58 +919,4 @@
             });
         }
 
-        // 대표기도 순서 렌더링 (지나간 차례는 가장 최근 1개만 표시하고, 앞으로 남은 첫 일정에 '다음 차례' 강조)
-        function renderPrayerSchedule() {
-            const listEl = document.getElementById('prayer-list');
-            if (!listEl) return;
-
-            const sorted = [...PRAYER_SCHEDULE].sort((a, b) => a.date.localeCompare(b.date));
-            const pastItems = sorted.filter(item => isPassedCutoff(item.date));
-            const upcomingItems = sorted.filter(item => !isPassedCutoff(item.date));
-
-            const visibleItems = [
-                ...(pastItems.length > 0 ? [pastItems[pastItems.length - 1]] : []),
-                ...upcomingItems
-            ];
-
-            if (visibleItems.length === 0) {
-                listEl.innerHTML = '<li class="prayer-empty">등록된 대표기도 순서가 없습니다.</li>';
-                return;
-            }
-
-            const nextIndex = visibleItems.findIndex(item => !isPassedCutoff(item.date));
-
-            listEl.innerHTML = visibleItems.map((item, idx) => {
-                const [, m, dayNum] = item.date.split('-');
-                const shortDate = `${Number(m)}/${Number(dayNum)}`;
-                const isPast = isPassedCutoff(item.date);
-                const isNext = idx === nextIndex;
-
-                let stateClass = '';
-                let badgeHtml = '';
-
-                if (isNext) {
-                    stateClass = 'next-turn';
-                    badgeHtml = '<span class="next-badge">다음 차례</span>';
-                } else if (isPast) {
-                    stateClass = 'past-turn';
-                    badgeHtml = '<span class="past-badge">지나간 차례</span>';
-                }
-
-                return `
-                    <li class="prayer-item ${stateClass}">
-                        <div class="prayer-left">
-                            <span class="prayer-date">${shortDate}</span>
-                            <span class="prayer-name">${item.name}</span>
-                        </div>
-                        ${badgeHtml}
-                    </li>
-                `;
-            }).join('');
-        }
-
-        removePastSongs();
-        renderPrayerSchedule();
-    </script>
-</body>
-</html>
+        // 대표기도 순서 렌더링 (지나간 차례는 가장 최근 1개만 표시하고, 앞으로 남은 첫 일정에 '다음
